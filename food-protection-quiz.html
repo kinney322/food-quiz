@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Protection Course Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --surface2: #232740;
+    --border: #2d3154;
+    --text: #e2e4f0;
+    --text2: #8b8fa8;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --correct: #00b894;
+    --correct-bg: rgba(0, 184, 148, 0.12);
+    --wrong: #fd5e53;
+    --wrong-bg: rgba(253, 94, 83, 0.12);
+    --gold: #fdcb6e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 50%, #74b9ff 100%);
+    padding: 60px 20px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .hero h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .hero p {
+    color: rgba(255,255,255,0.85);
+    font-size: 1rem;
+    position: relative;
+  }
+
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 17, 23, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .score-item.correct-score { background: var(--correct-bg); color: var(--correct); }
+  .score-item.wrong-score { background: var(--wrong-bg); color: var(--wrong); }
+  .score-item.total-score { background: rgba(108, 92, 231, 0.15); color: var(--accent2); }
+  .score-item .num { font-size: 1.3rem; font-weight: 800; }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .lesson-header {
+    margin: 40px 0 20px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border-radius: 16px;
+    border-left: 4px solid var(--accent);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .lesson-header span {
+    color: var(--text2);
+    font-weight: 400;
+    font-size: 0.85rem;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+  }
+
+  .question-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.1);
+  }
+
+  .question-card.answered-correct {
+    border-color: var(--correct);
+    box-shadow: 0 0 20px rgba(0, 184, 148, 0.1);
+  }
+
+  .question-card.answered-wrong {
+    border-color: var(--wrong);
+    box-shadow: 0 0 20px rgba(253, 94, 83, 0.1);
+  }
+
+  .question-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .question-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.9rem;
+    user-select: none;
+  }
+
+  .option:hover:not(.disabled) {
+    background: rgba(108, 92, 231, 0.1);
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .option.disabled { cursor: default; opacity: 0.6; }
+  .option.disabled:hover { transform: none; }
+
+  .option.selected-correct {
+    background: var(--correct-bg) !important;
+    border-color: var(--correct) !important;
+    opacity: 1 !important;
+  }
+
+  .option.selected-wrong {
+    background: var(--wrong-bg) !important;
+    border-color: var(--wrong) !important;
+    opacity: 1 !important;
+  }
+
+  .option.show-correct {
+    background: var(--correct-bg) !important;
+    border-color: var(--correct) !important;
+    opacity: 1 !important;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-right: 12px;
+    color: var(--text2);
+  }
+
+  .option.selected-correct .option-letter {
+    background: var(--correct);
+    color: white;
+  }
+
+  .option.selected-wrong .option-letter {
+    background: var(--wrong);
+    color: white;
+  }
+
+  .option.show-correct .option-letter {
+    background: var(--correct);
+    color: white;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback.correct {
+    display: block;
+    background: var(--correct-bg);
+    color: var(--correct);
+  }
+
+  .feedback.wrong {
+    display: block;
+    background: var(--wrong-bg);
+    color: var(--wrong);
+  }
+
+  .section-note {
+    color: var(--text2);
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-radius: 12px;
+    border-left: 3px solid var(--gold);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--correct));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 40px auto;
+    padding: 16px 48px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .reset-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(108, 92, 231, 0.4);
+  }
+
+  .final-score {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    margin: 30px 0;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .final-score.show { display: block; animation: fadeIn 0.5s ease; }
+
+  .final-score .big-score {
+    font-size: 4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent2), var(--correct));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .final-score .label {
+    color: var(--text2);
+    font-size: 1.1rem;
+    margin-top: 8px;
+  }
+
+  .final-score .grade {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.6rem; }
+    .scoreboard { gap: 8px; padding: 12px; }
+    .score-item { padding: 6px 10px; font-size: 0.8rem; }
+    .score-item .num { font-size: 1rem; }
+    .question-card { padding: 16px; }
+    .container { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🍽️ Food Protection Course</h1>
+  <p>NYC DOH — Interactive Quiz</p>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="scoreboard">
+  <div class="score-item correct-score">✅ <span class="num" id="correctCount">0</span></div>
+  <div class="score-item wrong-score">❌ <span class="num" id="wrongCount">0</span></div>
+  <div class="score-item total-score">📊 <span class="num" id="progressText">0</span>/<span id="totalQ">0</span></div>
+</div>
+
+<div class="container" id="quizContainer"></div>
+
+<script>
+const quizData = [
+  {
+    lesson: "Lesson 1",
+    title: "Health Regulations",
+    questions: [
+      { q: "All food service establishments must have a current and valid permit issued by the New York City Department Of Health and Mental Hygiene.", opts: ["True", "False"], ans: 0 },
+      { q: "Health Inspectors have the right to inspect a food service or food processing establishment as long as it is in operation. Inspectors must be given access to all areas of establishment during an inspection.", opts: ["True", "False"], ans: 0 },
+      { q: "Obstruction or interference with Health Inspectors in the performance of their duties may result in the closing of the establishment and revocation of the permit.", opts: ["True", "False"], ans: 0 },
+      { q: "Health Inspectors are authorized to collect permit fees and fines on behalf of the Department.", opts: ["True", "False"], ans: 1 },
+      { q: "Health Inspectors must show their photo identification and badge to the person in charge of an establishment when requested.", opts: ["True", "False"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 2",
+    title: "Food Hazards & Temperatures",
+    questions: [
+      { q: 'The term "potentially hazardous food" refers to:', opts: ["Any perishable food", "Any food that has been contaminated", "Any food that contains a poison", "Any food that will support the growth of microorganisms"], ans: 3 },
+      { q: "Home canned food products are allowed in commercial food establishments.", opts: ["True", "False"], ans: 1 },
+      { q: "The Temperature Danger Zone is between 41°F and 140°F", opts: ["True", "False"], ans: 0 },
+      { q: "Within the Temperature Danger Zone most harmful microorganism:", opts: ["Stop reproducing", "Reproduce rapidly", "Die", "Become dormant"], ans: 1 },
+      { q: "The sensing portion of a bi-metallic stem thermometer is:", opts: ["At the dimple and downward", "At the top of the stem", "At the middle of the stem", "At the handle"], ans: 0 },
+      { q: 'Shellfish tags must be filed in order of delivery date and kept for a period of 90 days. The 90-day period begins from:', opts: ["When the product is used up", "When the product is delivered", "When the product is opened", "When the product is inspected"], ans: 0 },
+      { q: "Fresh shell eggs must be refrigerated upon receipt, at an ambient temperature of:", opts: ["32°F", "41°F", "45°F", "50°F"], ans: 1 },
+      { q: "Foods in modified atmosphere packages provide ideal conditions for the growth of:", opts: ["Salmonella", "Clostridium botulinum", "E. coli", "Listeria"], ans: 1 },
+      { q: "Chicken and other poultry are most likely to be contaminated with:", opts: ["E. coli", "Salmonella", "Hepatitis A", "Listeria"], ans: 1 },
+      { q: "Smoked fish provide ideal conditions for the growth of Botulinum spores. Therefore, this product must be stored at:", opts: ["32°F", "41°F", "38°F", "45°F"], ans: 2 },
+      { q: "Which of the following cans MUST be removed from circulation?", opts: ["A can with a small dent on the body", "A can with a scratch", "A can with a dent on a seam", "A can with a faded label"], ans: 2 },
+      { q: "All of the following are indications that fish is fresh except:", opts: ["Clear eyes", "There is a fishy odor", "Firm flesh", "Red gills"], ans: 1 },
+    ]
+  },
+  {
+    lesson: "Lesson 3",
+    title: "Storage",
+    questions: [
+      { q: 'The acronym FIFO means "First In First Out"', opts: ["True", "False"], ans: 0 },
+      { q: "The New York City Health code requires that all food items must be stored at least:", opts: ["4 inches from the floor", "6 inches from the floor", "12 inches from the floor", "2 inches from the floor"], ans: 1 },
+      { q: "In order to avoid cross-contamination, raw foods in a refrigerator must be stored:", opts: ["Below cooked foods", "Above cooked foods", "Next to cooked foods", "In a separate refrigerator"], ans: 0 },
+      { q: "Cold temperatures slow down the growth of microorganisms.", opts: ["True", "False"], ans: 0 },
+      { q: "Food for storage must be kept covered and/or stored in vermin-proof containers.", opts: ["True", "False"], ans: 0 },
+      { q: "Ice intended for human consumption can be used for storing cans and bottles.", opts: ["True", "False"], ans: 1 },
+      { q: "When foods are stored directly in ice, the water from that ice must be drained constantly.", opts: ["True", "False"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 4",
+    title: "Physical & Chemical Hazards",
+    note: "Questions 1-6: Is it a PHYSICAL hazard? Questions 7-12: Is it a CHEMICAL hazard?",
+    questions: [
+      { q: "Physical hazard: Pieces of glass", opts: ["True", "False"], ans: 0 },
+      { q: "Physical hazard: Metal shavings", opts: ["True", "False"], ans: 0 },
+      { q: "Physical hazard: Piece of wood", opts: ["True", "False"], ans: 0 },
+      { q: "Physical hazard: Pebbles and stones", opts: ["True", "False"], ans: 0 },
+      { q: "Physical hazard: MSG", opts: ["True", "False"], ans: 1 },
+      { q: "Physical hazard: Toothpick", opts: ["True", "False"], ans: 0 },
+      { q: "Chemical hazard: Ciguatoxin", opts: ["True", "False"], ans: 0 },
+      { q: "Chemical hazard: Prescription medicines", opts: ["True", "False"], ans: 0 },
+      { q: "Chemical hazard: Roach spray", opts: ["True", "False"], ans: 0 },
+      { q: "Chemical hazard: Hair", opts: ["True", "False"], ans: 1 },
+      { q: "Chemical hazard: False fingernails", opts: ["True", "False"], ans: 1 },
+      { q: "Chemical hazard: Hair dye", opts: ["True", "False"], ans: 0 },
+      { q: "The most significant threat to food safety is from:", opts: ["Physical Hazard", "Chemical Hazard", "Biological Hazard", "All equally"], ans: 2 },
+      { q: 'Bacteria and viruses can be seen under intense source of light known as "candling".', opts: ["True", "False"], ans: 1 },
+      { q: "Sulfites can be used in food preparation as long as their use is disclosed on the menu.", opts: ["True", "False"], ans: 1 },
+      { q: "Some wild mushrooms can be very toxic; therefore mushrooms must always be purchased from a reliable and trustworthy commercial source.", opts: ["True", "False"], ans: 0 },
+      { q: "Use of MSG (Monosodium Glutamate) in foods is a very dangerous practice and is not allowed under any circumstances.", opts: ["True", "False"], ans: 1 },
+    ]
+  },
+  {
+    lesson: "Lesson 5",
+    title: "Bacteriology",
+    questions: [
+      { q: "Which of the following bacteria cause spoilage of food?", opts: ["Undesirable bacteria", "Desirable bacteria", "Pathogenic bacteria", "All bacteria"], ans: 0 },
+      { q: "Under favorable conditions bacteria can double their population every 20 to 30 minutes. Which would provide favorable growth conditions?", opts: ["Frozen pork at 0°F", "Cooked pork at 41°F", "Cooked pork at 80°F", "Cooked pork at 165°F"], ans: 2 },
+      { q: "At what temperature is rapid growth of pathogenic bacteria possible?", opts: ["32°F", "65°F", "170°F", "0°F"], ans: 1 },
+      { q: "In which of the following foods bacteria may grow rapidly?", opts: ["High acid foods", "Low acid and neutral foods", "Dried foods", "Salted foods"], ans: 1 },
+      { q: "Which of the following is a safe method of storing potentially hazardous food?", opts: ["At room temperature", "In the sun", "In an open container", "None of the above"], ans: 3 },
+      { q: "What type of bacteria grows best at temperatures between 50°-110°F?", opts: ["Mesophilic bacteria", "Thermophilic bacteria", "Psychrophilic bacteria", "None of the above"], ans: 0 },
+      { q: "It may be necessary to remove foods from refrigeration during preparation. This process:", opts: ["Can take as long as necessary", "Must be done as rapidly as possible", "Should be done overnight", "Is not recommended"], ans: 1 },
+      { q: "Which of the following is true regarding water activity level?", opts: ["Water activity is the temperature of water", "Water activity is the amount of water added", "Water activity is a measure of available water for biological activity", "Water activity is not important"], ans: 2 },
+      { q: "Which statement regarding foods with very low water activity is true?", opts: ["They are more shelf stable", "They don't support bacterial growth easily", "They include dried foods", "All of the above"], ans: 3 },
+      { q: "Which statement regarding bacteria is true?", opts: ["Bacteria are always harmful", "Bacteria can be seen with naked eye", "All bacteria cause food spoilage", "Pathogenic bacteria cause disease in man"], ans: 3 },
+      { q: "Which food would likely be the most shelf stable?", opts: ["Fresh milk", "Raw chicken", "Instant coffee", "Fresh fish"], ans: 2 },
+      { q: "Which food is the least shelf stable?", opts: ["Crackers", "Dried pasta", "Canned goods", "Fresh meats"], ans: 3 },
+    ]
+  },
+  {
+    lesson: "Lesson 6",
+    title: "Virology & Parasitology",
+    questions: [
+      { q: "Most viral food-borne diseases are the result of:", opts: ["Contaminated water", "Poor personal hygiene practice", "Expired ingredients", "Cross-contamination"], ans: 1 },
+      { q: "A food-borne parasite found in under-cooked pork is:", opts: ["Salmonella", "Trichinella spiralis", "E. coli", "Hepatitis A"], ans: 1 },
+      { q: "Raw, marinated or partially cooked fish is made safe by freezing. Which time/temperature is recommended?", opts: ["0°F for 24 hours", "-31°F or lower for 15 hours", "32°F for 48 hours", "-10°F for 12 hours"], ans: 1 },
+      { q: "The most popular chemical sanitizer is:", opts: ["Chlorine", "Iodine", "Ammonia", "Vinegar"], ans: 0 },
+      { q: "Food held under refrigeration must be at or below:", opts: ["41°F", "45°F", "50°F", "38°F"], ans: 0 },
+      { q: "The reason for refrigerating potentially hazardous foods is to:", opts: ["Kill all bacteria", "Slow the growth of bacteria", "Improve taste", "None of the above"], ans: 1 },
+      { q: "Heat is effective in destroying microorganisms when the following factors are considered:", opts: ["Time and temperature", "Time and pressure", "Temperature and humidity", "Pressure and humidity"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 7",
+    title: "Specific Illnesses",
+    questions: [
+      { q: "Salmonella enteritidis is mainly associated with:", opts: ["Beef", "Fish", "Chicken", "Rice"], ans: 2 },
+      { q: "Food workers sick with an illness that can be transmitted through food should be:", opts: ["At home", "Working with gloves", "In a different department", "Working reduced hours"], ans: 0 },
+      { q: "Ground meats must be cooked to 158°F minimum to eliminate:", opts: ["Salmonella", "Listeria", "E-Coli 0157:H7", "Hepatitis A"], ans: 2 },
+      { q: "Clostridium botulinum causes the disease known as botulism.", opts: ["True", "False"], ans: 0 },
+      { q: "The microorganism Clostridium botulinum is mainly associated with:", opts: ["Home-canned foods", "Vacuum-packed foods", "Garlic in oil", "All of the above"], ans: 3 },
+      { q: "The following illness has been associated with undercooked shell eggs:", opts: ["Botulism", "Trichinosis", "Salmonellosis", "Shigellosis"], ans: 2 },
+      { q: "Staphylococcal food intoxication can be prevented by:", opts: ["Preventing bare hand contact with ready-to-eat foods", "Cooking food to high temperatures", "Using chemical sanitizers", "Freezing all foods"], ans: 0 },
+      { q: "Shigellosis can be eliminated by:", opts: ["Proper hand washing", "Cooking food thoroughly", "Proper sanitation", "All of the above"], ans: 3 },
+      { q: "Viral Hepatitis is caused by Bacillus cereus.", opts: ["True", "False"], ans: 1 },
+      { q: "E. coli O157:H7 is responsible for causing Hemolytic Uremic Syndrome (HUS) among children.", opts: ["True", "False"], ans: 0 },
+      { q: "E. coli O157:H7 is mainly associated with ground poultry.", opts: ["True", "False"], ans: 1 },
+      { q: "The illness trichinosis is caused by Trichinella spiralis.", opts: ["True", "False"], ans: 0 },
+      { q: "To avoid trichinosis, NYC Health Code requires pork to be cooked to a minimum of:", opts: ["145°F", "155°F", "165°F", "180°F"], ans: 1 },
+      { q: "Shellfish tags must be kept with product until used up then filed for:", opts: ["30 days", "60 days", "90 days", "120 days"], ans: 2 },
+    ]
+  },
+  {
+    lesson: "Lesson 8",
+    title: "Food Flow & Cooking Temperatures",
+    questions: [
+      { q: "When bacteria from a raw food get into a cooked or ready-to-eat food, this is called:", opts: ["Contamination", "Cross-contamination", "Infection", "Spoilage"], ans: 1 },
+      { q: "The correct cooking temperature for poultry, stuffed meat and stuffing is:", opts: ["145°F", "155°F", "165°F", "180°F"], ans: 2 },
+      { q: "Thick foods cool faster:", opts: ["In small amounts in small containers", "In large amounts in large containers", "When left uncovered on counter", "When placed directly in freezer"], ans: 0 },
+      { q: "It is a good practice to thaw frozen foods by leaving them on the kitchen counter overnight.", opts: ["True", "False"], ans: 1 },
+      { q: "Hot foods placed in a refrigerator for cooling must be covered:", opts: ["Immediately", "After being cooled", "Never", "Only if overnight"], ans: 1 },
+      { q: "To prevent illness, pork must be cooked to an internal temperature of:", opts: ["145°F", "150°F", "155°F", "180°F"], ans: 2 },
+      { q: "Which procedure cannot be used as an effective rapid cooling technique?", opts: ["Ice bath", "Shallow pans", "Placing on the counter overnight", "Ice paddles"], ans: 2 },
+      { q: "Frozen foods must be properly thawed before cooking. The exception is:", opts: ["Frozen chicken breast", "Frozen fish fillet", "A frozen hamburger patty", "Frozen pork chop"], ans: 2 },
+      { q: "Ground meat must be cooked to an internal temperature of:", opts: ["145°F", "155°F", "158°F", "165°F"], ans: 2 },
+      { q: "All of the following except one may be used with ready-to-eat foods:", opts: ["Clean bare hands", "Tongs", "Disposable gloves", "Deli tissue"], ans: 0 },
+      { q: "Disposable gloves must be changed often under what circumstances?", opts: ["Switching between raw and cooked", "When gloves are torn", "After touching non-food surfaces", "All of the above"], ans: 3 },
+      { q: "All of the following except one are true of a hot holding unit:", opts: ["Must maintain food at 140°F+", "Has a thermostat", "Keeps food hot for service", "Must be used to reheat refrigerated foods"], ans: 3 },
+      { q: "Which is NOT a recommended method for rapid cooling?", opts: ["Covering food and placing on prep table", "Ice bath", "Shallow pans", "Ice paddles"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 9",
+    title: "Personal Hygiene",
+    questions: [
+      { q: "Per NYC Health Code, hands must be washed thoroughly at least 3 times every day.", opts: ["True", "False"], ans: 1 },
+      { q: "Sick food workers who can transmit their illness through food should be prevented from working until well.", opts: ["True", "False"], ans: 0 },
+      { q: "Hands must be washed thoroughly after:", opts: ["Using the bathroom", "Handling raw food", "Touching your face", "Smoking", "All of the above"], ans: 4 },
+      { q: "The hand wash sinks must be provided with:", opts: ["Hot and cold running water", "Soap", "Paper towels or air dryer", "None of the above", "A, B, and C"], ans: 4 },
+      { q: "The NYC Health Code requires that all food workers wear proper hair restraints.", opts: ["True", "False"], ans: 0 },
+      { q: "A food worker with an uninfected cut on his/her hand:", opts: ["Can continue without precaution", "Must stop working", "Can work with clean bandage and sanitary gloves", "Must see a doctor first"], ans: 2 },
+      { q: "During hand washing hands must be rubbed for at least:", opts: ["5 seconds", "10 seconds", "20 seconds", "30 seconds"], ans: 2 },
+      { q: "Clean aprons can be used for wiping hands.", opts: ["True", "False"], ans: 1 },
+      { q: "Hand sanitizers can be used in place of hand washing during busy periods.", opts: ["True", "False"], ans: 1 },
+    ]
+  },
+  {
+    lesson: "Lesson 10",
+    title: "Sanitation",
+    questions: [
+      { q: "All food on display must be protected by packaging, sneeze guards, display cases or other means.", opts: ["True", "False"], ans: 0 },
+      { q: "Refrigeration units must contain a numerically scaled thermometer.", opts: ["True", "False"], ans: 0 },
+      { q: "Cutting boards must be sanitized at least three times a day.", opts: ["True", "False"], ans: 1 },
+      { q: "Carbon monoxide poisoning can result from a faulty gas-fired hot water unit.", opts: ["True", "False"], ans: 0 },
+      { q: "Ice makers should not be located under exposed sewer lines or other contamination sources.", opts: ["True", "False"], ans: 0 },
+      { q: "Bathrooms for employees must be provided:", opts: ["Only when more than 10 employees", "Always", "Only for establishments with seating", "Only when requested"], ans: 1 },
+      { q: "Wiping cloths must be stored in a sanitizing solution with a strength of:", opts: ["25 ppm", "50 ppm", "100 ppm", "200 ppm"], ans: 1 },
+      { q: "Between each use, cutting boards must be:", opts: ["Washed", "Rinsed", "Sanitized", "None of the above", "A, B and C"], ans: 4 },
+      { q: "Employees and customers can share the same bathroom even if customers walk through food areas.", opts: ["True", "False"], ans: 1 },
+      { q: "Hot water sanitizing for manual dishwashing: which three are true? 1. Water at 170°F  2. Immersion basket needed  3. Burner/booster needed  4. Two-compartment sink necessary", opts: ["1, 2 and 4", "1, 2 and 3", "2, 3 and 4", "1, 3 and 4"], ans: 1 },
+      { q: "Hand wash sinks must be provided in or near all of the following areas except:", opts: ["Kitchen", "Restrooms", "Customer areas", "Food prep areas"], ans: 2 },
+      { q: "During chemical sanitization, the chemical solution must be checked by:", opts: ["Visual inspection", "Smell", "Taste", "Test kit"], ans: 3 },
+    ]
+  },
+  {
+    lesson: "Lesson 11",
+    title: "Plumbing & Backflow",
+    questions: [
+      { q: "The reason to prevent backflow in kitchen equipment is to:", opts: ["Save water", "Prevent contamination of potable water and equipment", "Reduce water pressure", "Improve drainage"], ans: 1 },
+      { q: "To prevent backup of sewage waste in a culinary sink, install:", opts: ["A check valve", "A vacuum breaker", "An air break", "A water filter"], ans: 2 },
+      { q: "An air break provides indirect waste. The benefit at culinary sinks?", opts: ["Saves water", "Improves drainage", "Prevents sewage from reaching sinks", "Reduces water pressure"], ans: 2 },
+      { q: "The most reliable form of backflow prevention device is:", opts: ["Air gap", "Check valve", "Vacuum breaker", "Backflow preventer"], ans: 0 },
+      { q: "Which combination of fixtures must be fitted with an air break?", opts: ["Kitchen sink and hand wash sink", "Pot wash and culinary sinks", "Mop sink and floor drain", "Dishwasher and rinse sink"], ans: 1 },
+      { q: "Backflow may occur when which of the following is present?", opts: ["Low water pressure", "Broken pipes", "A cross connection", "Clogged drains"], ans: 2 },
+      { q: "To prevent backflow at a hose attachment of equipment sink, install:", opts: ["Air gap", "Check valve", "Hose-bib vacuum breaker", "Pressure regulator"], ans: 2 },
+      { q: "An example of a SUBMERGED INLET is:", opts: ["A hose connected to faucet with other end under water", "A faucet above a sink", "A sprayer attached to dish machine", "An overflow drain"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 12",
+    title: "Pest Control",
+    questions: [
+      { q: "Which cannot be applied in a restaurant by the supervisor?", opts: ["Fly traps", "Glue boards", "Chemical insecticides and rodenticides", "Door screens"], ans: 2 },
+      { q: "Which will be useful in eliminating insects from an establishment?", opts: ["Eliminating breeding places", "Proper food storage", "Regular cleaning", "All of the above"], ans: 3 },
+      { q: "Which statement is FALSE?", opts: ["Rodent droppings are a critical violation", "Rats carry diseases", "Food exposed to rodents must be thoroughly cleaned", "Rodents can contaminate food"], ans: 2 },
+      { q: "Which are potential sources of food for rodents?", opts: ["Garbage", "Stored food", "Spilled food", "All of the above"], ans: 3 },
+      { q: "When food is unavailable to mice that have infested a restaurant, they will:", opts: ["Find new food sources", "Eat non-food items", "Breed more rapidly", "Die or move away"], ans: 3 },
+      { q: 'To "build out" rodents, implement:', opts: ["Seal holes and cracks", "Install door sweeps", "Use poison", "A and B"], ans: 3 },
+      { q: "Toxic chemicals for pest destruction must be applied only by:", opts: ["The manager", "Any trained employee", "The health inspector", "Licensed pest control operator"], ans: 3 },
+      { q: "Which regarding rodents is true?", opts: ["Rats only active at night", "Mice don't carry diseases", "Sighting rats during day = severe infestation", "Rodents can't climb walls"], ans: 2 },
+      { q: "Which is a sign of rodent infestation?", opts: ["Droppings", "Gnaw marks", "Grease marks", "All of the above"], ans: 3 },
+      { q: "Which is NOT useful in eliminating insect breeding places?", opts: ["Cleaning regularly", "Removing standing water", "Proper food storage", "Fly strips"], ans: 3 },
+      { q: "Mice can enter through openings as small as:", opts: ["1 inch", "1/2 inch", "1/4 inch", "1/8 inch"], ans: 2 },
+      { q: 'In insect control, which measures are useful in "building them out"?', opts: ["Using pesticides", "Setting traps", "Installing screens on doors and windows", "Using fly paper"], ans: 2 },
+      { q: "Fresh rat droppings in a food establishment:", opts: ["Is a minor violation", "Should be cleaned up", "Is a critical violation", "Is normal"], ans: 2 },
+      { q: "Which is NOT a sign of rodent infestation?", opts: ["Droppings", "Gnaw marks", "Grease marks", "Decaying vegetables"], ans: 3 },
+      { q: "Which of the following is true?", opts: ["Pests can spread disease", "Pests can contaminate food", "Pest control is important", "All of the above"], ans: 3 },
+    ]
+  },
+  {
+    lesson: "Lesson 13",
+    title: "HACCP",
+    note: "Questions 1-9: Is this one of the 7 HACCP principles?",
+    questions: [
+      { q: "HACCP principle: Assess the hazards", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP principle: Identify the control points", opts: ["True", "False"], ans: 1 },
+      { q: "HACCP principle: Identify the critical control points", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP principle: Set standards and criteria", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP principle: Take corrective actions", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP principle: Verify the system is working", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP principle: Notify the local Health Department", opts: ["True", "False"], ans: 1 },
+      { q: "HACCP principle: Monitor", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP principle: Record-keeping", opts: ["True", "False"], ans: 0 },
+      { q: "HACCP is an acronym that stands for:", opts: ["Health And Cleanliness Control Process", "Hygiene And Chemical Control Plan", "Hazards Analysis Critical Control Point", "Health Assessment Certification Program"], ans: 2 },
+      { q: "Which hazard is HACCP mostly concerned with?", opts: ["Physical", "Chemical", "Biological", "All equally"], ans: 2 },
+      { q: "If potentially hazardous foods are left in the Danger Zone for more than 2 hours:", opts: ["Food should be discarded", "Food should be reheated", "Food should be refrigerated immediately", "Food can still be served"], ans: 0 },
+      { q: "Potentially hazardous foods in refrigerator must be discarded when temperature is:", opts: ["Above 41°F for extended time", "Above 45°F for extended time", "Below 32°F", "Below 0°F", "A and B only"], ans: 4 },
+      { q: "When making cold salads such as tuna, ingredients must be pre-chilled.", opts: ["True", "False"], ans: 0 },
+      { q: "Which step is a Critical Control Point (CCP) for fried chicken?", opts: ["Receiving", "Storage", "Cooking", "Serving"], ans: 2 },
+      { q: "Which step is NOT a CCP for tuna salad?", opts: ["Cooking", "Receiving", "Cooling", "Serving"], ans: 1 },
+      { q: "Foods can be kept uncovered during the cooling step.", opts: ["True", "False"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 14",
+    title: "Signage",
+    questions: [
+      { q: '"First Aid Choking" poster must only be displayed conspicuously in each designated eating area.', opts: ["True", "False"], ans: 0 },
+      { q: 'All food establishments must display an "Alcohol and Pregnancy Warning" sign.', opts: ["True", "False"], ans: 1 },
+      { q: 'A "Wash Hands" sign must be displayed at all hand washing sinks.', opts: ["True", "False"], ans: 0 },
+    ]
+  },
+  {
+    lesson: "Lesson 15",
+    title: "Safety & General Practice",
+    questions: [
+      { q: "Smoking may be permitted only at the bars.", opts: ["True", "False"], ans: 1 },
+      { q: '"No Smoking" signs must be posted at all smoke free areas.', opts: ["True", "False"], ans: 0 },
+      { q: 'Ashtrays are permitted on dining tables as long as "No Smoking" signs are displayed.', opts: ["True", "False"], ans: 1 },
+      { q: "Tobacco vending machines are prohibited in all food service establishments except taverns or bars.", opts: ["True", "False"], ans: 0 },
+      { q: "Any food service establishment with onsite consumption must provide a CPR kit.", opts: ["True", "False"], ans: 0 },
+      { q: "Self-assessment of food operations is an excellent way to improve security, safety and general practice.", opts: ["True", "False"], ans: 0 },
+      { q: "Three common injuries among restaurant workers:", opts: ["Burns, Headaches, Colds", "Cuts, Eye strain, Colds", "Burns, Cuts, Muscle strains", "Headaches, Eye strain, Burns"], ans: 2 },
+      { q: "What causes muscle strains and sprains among restaurant workers?", opts: ["Lifting heavy loads and awkward reaches", "Standing for long periods", "Exposure to heat", "Using sharp knives"], ans: 0 },
+      { q: "Suitable work shoes are:", opts: ["Slip resistant", "Open-toed", "High heels", "Sandals"], ans: 0 },
+      { q: "Who should NOT be given access to facility food areas?", opts: ["Delivery personnel", "Customers", "Managers", "Health inspectors"], ans: 1 },
+      { q: "Store knives in _______ to prevent accidental cuts.", opts: ["Designated drawer or racks", "In a sink", "On the counter", "In a bucket"], ans: 0 },
+      { q: "The following foods do NOT contain trans-fats:", opts: ["Hydrogenated oil", "Margarine", "Shortening", "Corn oil"], ans: 3 },
+    ]
+  },
+];
+
+let correct = 0, wrong = 0, answered = 0;
+let totalQuestions = 0;
+quizData.forEach(l => totalQuestions += l.questions.length);
+
+function render() {
+  const c = document.getElementById('quizContainer');
+  document.getElementById('totalQ').textContent = totalQuestions;
+  let globalQ = 0;
+
+  quizData.forEach((lesson, li) => {
+    const header = document.createElement('div');
+    header.className = 'lesson-header';
+    header.innerHTML = `${lesson.lesson}: ${lesson.title}<span>${lesson.questions.length} questions</span>`;
+    c.appendChild(header);
+
+    if (lesson.note) {
+      const note = document.createElement('div');
+      note.className = 'section-note';
+      note.textContent = lesson.note;
+      c.appendChild(note);
+    }
+
+    lesson.questions.forEach((q, qi) => {
+      globalQ++;
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `q-${li}-${qi}`;
+
+      let optsHTML = '';
+      const letters = 'ABCDEFG';
+      q.opts.forEach((opt, oi) => {
+        optsHTML += `<div class="option" data-l="${li}" data-q="${qi}" data-o="${oi}" onclick="selectAnswer(this)">
+          <span class="option-letter">${letters[oi]}</span>${opt}
+        </div>`;
+      });
+
+      card.innerHTML = `
+        <div class="question-text"><span class="question-num">${globalQ}</span>${q.q}</div>
+        <div class="options">${optsHTML}</div>
+        <div class="feedback" id="fb-${li}-${qi}"></div>
+      `;
+      c.appendChild(card);
+    });
+  });
+
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'reset-btn';
+  resetBtn.textContent = '🔄 重新開始';
+  resetBtn.onclick = () => { location.reload(); };
+  c.appendChild(resetBtn);
+
+  const finalDiv = document.createElement('div');
+  finalDiv.className = 'final-score';
+  finalDiv.id = 'finalScore';
+  c.insertBefore(finalDiv, resetBtn);
+}
+
+function selectAnswer(el) {
+  const li = parseInt(el.dataset.l);
+  const qi = parseInt(el.dataset.q);
+  const oi = parseInt(el.dataset.o);
+  const q = quizData[li].questions[qi];
+  const card = document.getElementById(`q-${li}-${qi}`);
+  const fb = document.getElementById(`fb-${li}-${qi}`);
+
+  if (card.classList.contains('answered-correct') || card.classList.contains('answered-wrong')) return;
+
+  const allOpts = card.querySelectorAll('.option');
+  allOpts.forEach(o => o.classList.add('disabled'));
+
+  answered++;
+  if (oi === q.ans) {
+    correct++;
+    el.classList.add('selected-correct');
+    card.classList.add('answered-correct');
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ 正確！';
+  } else {
+    wrong++;
+    el.classList.add('selected-wrong');
+    card.classList.add('answered-wrong');
+    allOpts[q.ans].classList.add('show-correct');
+    fb.className = 'feedback wrong';
+    fb.textContent = `❌ 錯誤！正確答案是 ${'ABCDEFG'[q.ans]}`;
+  }
+
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
+  document.getElementById('progressText').textContent = answered;
+  document.getElementById('progressFill').style.width = `${(answered / totalQuestions) * 100}%`;
+
+  if (answered === totalQuestions) {
+    const pct = Math.round((correct / totalQuestions) * 100);
+    const fs = document.getElementById('finalScore');
+    let grade = '', gradeColor = '';
+    if (pct >= 90) { grade = '🏆 優秀！'; gradeColor = 'var(--correct)'; }
+    else if (pct >= 70) { grade = '👍 及格！'; gradeColor = 'var(--gold)'; }
+    else { grade = '📚 需要複習'; gradeColor = 'var(--wrong)'; }
+
+    fs.innerHTML = `
+      <div class="big-score">${pct}%</div>
+      <div class="label">${correct} / ${totalQuestions} 答對</div>
+      <div class="grade" style="color:${gradeColor}">${grade}</div>
+    `;
+    fs.classList.add('show');
+    fs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
